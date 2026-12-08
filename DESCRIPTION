@@ -1,6 +1,6 @@
 Package: baseverse
 Title: Modern Base-R Functions
-Version: 0.1.6
+Version: 0.1.7
 Authors@R: 
     person(given = 'Yea-Hung', family = 'Chen', 
        email = 'yea-hung.chen@ucsf.edu', role = c('aut','cre'))
@@ -12,9 +12,9 @@ Suggests: knitr, rmarkdown
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 NeedsCompilation: no
-Packaged: 2026-10-23 03:16:23 UTC; yea-hung
+Packaged: 2026-12-07 23:28:43 UTC; yea-hung
 Author: Yea-Hung Chen [aut, cre]
 Maintainer: Yea-Hung Chen <yea-hung.chen@ucsf.edu>
-Depends: R (>= 4.1.0)
+Depends: R (>= 4.2.0)
 Repository: CRAN
-Date/Publication: 2026-10-26 20:10:13 UTC
+Date/Publication: 2026-12-08 00:00:02 UTC

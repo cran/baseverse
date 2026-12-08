@@ -4,10 +4,10 @@
 \alias{et}
 \title{Tables variables}
 \usage{
-et(data_frame, variable_name)
+et(data, variable_name)
 }
 \arguments{
-\item{data_frame}{the data.frame}
+\item{data}{the data.frame}
 
 \item{variable_name}{the variable name}
 }
@@ -19,16 +19,16 @@ Creates a table for a variable, mimicking \code{count()} from 'dplyr'. ET stands
 }
 \examples{
 # load data
-data(nhanes)
+data(nhanes_mini)
 
 # define country
-nhanes<-nhanes |> transform(
+nhanes_mini<-nhanes_mini |> transform(
   country=base_match(dmdborn4,'USA'=1,'Other'=2)
 )
 
 # examine variable, with native piping
-nhanes |> et(country)
+nhanes_mini |> et(country)
 
 # examine variable, with dollar-sign notation
-et(nhanes$country)
+et(nhanes_mini$country)
 }

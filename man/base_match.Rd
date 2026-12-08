@@ -4,10 +4,10 @@
 \alias{base_match}
 \title{Defines factors using value-label mapping}
 \usage{
-base_match(original_variable, ..., as_factor = TRUE, string_for_na = "")
+base_match(x, ..., as_factor = TRUE, string_for_na = "")
 }
 \arguments{
-\item{original_variable}{the original variable}
+\item{x}{the original vector}
 
 \item{...}{the codebook, specified as a named vector, with each element in \code{'label'=value} format, with the levels listed in the desired order}
 
@@ -23,10 +23,10 @@ A base-R approximation of \code{case_match()} from 'dplyr'. Unlike \code{case_ma
 }
 \examples{
 # load data
-data(nhanes)
+data(nhanes_mini)
 
 # define country
-nhanes<-nhanes |> transform(
+nhanes_mini<-nhanes_mini |> transform(
   country=base_match(dmdborn4,'USA'=1,'Other'=2)
 )
 }

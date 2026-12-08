@@ -1,32 +1,32 @@
 #' Selects a portion of a data object using dollar-sign selection
 #'
 #' A wrapper function for dollar-sign notation.
-#' @param data_object the data object
+#' @param data the data object
 #' @param variable_name the variable name or element name
 #'
-#' @returns a portion of the data object
+#' @returns a portion of the data 
 #' @export
 #'
 #' @examples
 #' # load data
-#' data(nhanes)
+#' data(nhanes_mini)
 #' 
 #' # summarize lbxtc
-#' nhanes |> dollar(lbxtc) |> summary()
+#' nhanes_mini |> dollar(lbxtc) |> summary()
 #' 
 #' # obtain confidence interval for bpxosy1
-#' nhanes |> p_t.test(bpxosy1) |> dollar(conf.int)
-dollar<-function(data_object,variable_name){
+#' nhanes_mini |> p_t.test(bpxosy1,data=_) |> dollar(conf.int)
+dollar<-function(data, variable_name) {
 
-  variable_string<-deparse(substitute(variable_name))
-  if(is.null(dim(data_object))){
-    data_object |> (\(x) x[[variable_string]])()
+  variable_string <- deparse(substitute(variable_name))
+  if(is.null(dim(data))) {
+    data |> (\(x) x[[variable_string]])()
   } else {
-    if(length(dim(data_object))==1){
-      data_object |> (\(x) x[variable_string])()  
+    if(length(dim(data))==1) {
+      data |> (\(x) x[variable_string])()  
     }
-    if(length(dim(data_object))==2){
-      data_object |> (\(x) x[,variable_string])()  
+    if(length(dim(data))==2) {
+      data |> (\(x) x[, variable_string])()  
     }
   }
 

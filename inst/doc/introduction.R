@@ -2,53 +2,61 @@
 library(baseverse)
 
 ## -----------------------------------------------------------------------------
-data(nhanes)
+data(nhanes_mini)
+
+## ----eval = FALSE-------------------------------------------------------------
+# nhanes_mini <- nhanes_mini |>
+#   mutate(country = factor(
+#     case_match(dmdborn4, 1 ~ 'USA', 2 ~ 'Other'),
+#     levels = c('USA', 'Other')
+#   ))
 
 ## -----------------------------------------------------------------------------
-nhanes |> p_table(dmdborn4)
+dmdborn4_codebook <- c('USA' = 1, 'Other' = 2)
+nhanes_mini$country <- factor(nhanes_mini$dmdborn4,
+                              levels = dmdborn4_codebook,
+                              labels = names(dmdborn4_codebook))
 
 ## -----------------------------------------------------------------------------
-nhanes<-nhanes |> transform(
-  country=base_match(dmdborn4,'USA'=1,'Other'=2)
-)
+nhanes_mini |> p_table(dmdborn4)
 
 ## -----------------------------------------------------------------------------
-nhanes |> p_table(country)
+nhanes_mini <- nhanes_mini |>
+  transform(country = base_match(dmdborn4, 'USA' = 1, 'Other' = 2))
 
 ## -----------------------------------------------------------------------------
-nhanes |> et(country)
+nhanes_mini |> p_table(country)
 
 ## -----------------------------------------------------------------------------
-nhanes$lbxtc |> summary()
+nhanes_mini |> et(country)
 
 ## -----------------------------------------------------------------------------
-nhanes |> dollar(lbxtc) |> summary()
+nhanes_mini$lbxtc |> summary()
 
 ## -----------------------------------------------------------------------------
-nhanes<-nhanes |>
-  transform(
-    cholesterol=base_when(
-      'Desirable' = (lbxtc<200),
-      'Borderline high' = (lbxtc>=200)&(lbxtc<240),
-      'High' = (lbxtc>=240)
-    )
-  )
+nhanes_mini |> dollar(lbxtc) |> summary()
 
 ## -----------------------------------------------------------------------------
-nhanes |> p_table(cholesterol)
+nhanes_mini <- nhanes_mini |>
+  transform(cholesterol = base_when(
+    'Desirable' = (lbxtc < 200),
+    'Borderline high' = (lbxtc >= 200) & (lbxtc < 240),
+    'High' = (lbxtc >= 240)
+  ))
 
 ## -----------------------------------------------------------------------------
-nhanes |> et(cholesterol)
+nhanes_mini |> p_table(cholesterol)
 
 ## -----------------------------------------------------------------------------
-model_1<-nhanes |> 
-  p_lm(bpxosy1~ridageyr+country+lbxtc) 
+nhanes_mini |> et(cholesterol)
 
 ## -----------------------------------------------------------------------------
-model_1 |>
-  summary()
+model_1 <- nhanes_mini |>
+  lm(bpxosy1 ~ ridageyr + country + lbxtc, data = _) 
 
 ## -----------------------------------------------------------------------------
-model_1 |>
-  confint()
+model_1 |> summary()
+
+## -----------------------------------------------------------------------------
+model_1 |> confint()
 

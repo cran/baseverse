@@ -4,10 +4,10 @@
 \alias{bracket}
 \title{Subsets a data using bracket notation}
 \usage{
-bracket(data_object, index)
+bracket(data, index)
 }
 \arguments{
-\item{data_object}{a data object}
+\item{data}{a data object}
 
 \item{index}{a character, logical, or numeric vector}
 }

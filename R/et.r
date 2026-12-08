@@ -1,7 +1,7 @@
 #' Tables variables
 #'
 #' Creates a table for a variable, mimicking `count()` from 'dplyr'. ET stands for exploratory table or easy table.
-#' @param data_frame the data.frame
+#' @param data the data.frame
 #' @param variable_name the variable name
 #'
 #' @returns a data frame
@@ -9,36 +9,36 @@
 #'
 #' @examples
 #' # load data
-#' data(nhanes)
+#' data(nhanes_mini)
 #' 
 #' # define country
-#' nhanes<-nhanes |> transform(
+#' nhanes_mini<-nhanes_mini |> transform(
 #'   country=base_match(dmdborn4,'USA'=1,'Other'=2)
 #' )
 #' 
 #' # examine variable, with native piping
-#' nhanes |> et(country)
+#' nhanes_mini |> et(country)
 #' 
 #' # examine variable, with dollar-sign notation
-#' et(nhanes$country)
-et<-function(data_frame,variable_name){
+#' et(nhanes_mini$country)
+et <- function(data, variable_name) {
 
   # define the table
-  if(is.data.frame(data_frame)){
-    variable_string<-deparse(substitute(variable_name))
-    tt<-table(data_frame[,variable_string],useNA='always')
+  if(is.data.frame(data)) {
+    variable_string <- deparse(substitute(variable_name))
+    tt <- table(data[, variable_string], useNA = 'always')
   } else {
-    tt<-table(data_frame,useNA='always')
-    variable_string<-gsub('^.+\\$','',deparse(substitute(data_frame)))
+    tt <- table(data, useNA = 'always')
+    variable_string <- gsub('^.+\\$', '', deparse(substitute(data)))
   }
 
   # put table in a data frame
-  tt<-data.frame(value=names(tt),n=as.numeric(tt))
+  tt <- data.frame(value = names(tt), n = as.numeric(tt))
 
   # rename first column
-  names(tt)[1]<-variable_string
+  names(tt)[1] <- variable_string
 
-  # output table
+  # return table
   tt
 
 }

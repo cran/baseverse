@@ -2,7 +2,7 @@
 #' 
 #' A wrapper function for bracket notation on one-dimensional objects.
 #'
-#' @param data_object a data object
+#' @param data a data object
 #' @param index a character, logical, or numeric vector
 #'
 #' @returns a subset of the data
@@ -10,8 +10,6 @@
 #'
 #' @examples
 #' c(a=1,b=2,c=3) |> bracket(c('b','a'))
-bracket<-function(data_object,index){
-  
-  data_object[index]
-  
+bracket <- function(data, index) {
+  data[index]
 }

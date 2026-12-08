@@ -2,21 +2,30 @@
 #' 
 #' A wrapper function for bracket notation on two-dimensional objects, with bracketing on the columns. 
 #'
-#' @param data_object a data object
+#' @param data a data object
 #' @param index a character, logical, or numeric vector
-#' @param ... additional arguments passed to `[`
+#' @param drop whether to return a data frame
 #'
-#' @returns a subset of the data
+#' @returns a portion of the data
 #' @export
 #'
 #' @examples
 #' # load package
-#' data(nhanes)
+#' data(nhanes_mini)
 #' 
 #' # look at the first few values of dmdborn4
-#' nhanes |> col_bracket('dmdborn4') |> head()
-col_bracket<-function(data_object,index,...){
+#' nhanes_mini |> col_bracket('dmdborn4') |> head()
+col_bracket <- function(data, index, drop = FALSE) {
   
-  data_object[,index,...]
+  # define environment
+  env <- new.env(parent = parent.frame())
+  env$data <- data
+  env$x <- data
+  
+  # evaluate index in new environment
+  index <- eval(substitute(index), envir = data, enclos = env)
+  
+  # return data
+  data[, index, drop = drop]
   
 }

@@ -4,12 +4,14 @@
 \alias{row_bracket}
 \title{Subsets a data using bracket notation}
 \usage{
-row_bracket(data_object, index)
+row_bracket(data, index, drop = FALSE)
 }
 \arguments{
-\item{data_object}{a data object}
+\item{data}{a data object}
 
 \item{index}{a character, logical, or numeric vector}
+
+\item{drop}{whether to return a data frame}
 }
 \value{
 a subset of the data
@@ -19,8 +21,8 @@ A wrapper function for bracket notation on two-dimensional objects, with bracket
 }
 \examples{
 # load package
-data(nhanes)
+data(nhanes_mini)
 
 # look at the first few values of dmdborn4
-nhanes |> row_bracket(1:3)
+nhanes_mini |> row_bracket(1:3)
 }

@@ -21,10 +21,10 @@ A base-R approximation of \code{case_when()} from 'dplyr'. Unlike \code{case_whe
 }
 \examples{
 # load data
-data(nhanes)
+data(nhanes_mini)
 
 # define cholesterol
-nhanes<-nhanes |>
+nhanes_mini<-nhanes_mini |>
   transform(
     cholesterol=base_when(
       'Desirable' = (lbxtc<200),

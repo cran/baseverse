@@ -12,29 +12,32 @@
 #'
 #' @examples
 #' # load the data
-#' data(nhanes)
+#' data(nhanes_mini)
 #' 
 #' # define smoking
-#' nhanes<-nhanes |> transform(
+#' nhanes_mini<-nhanes_mini |> transform(
 #'   smoking=base_match(smq020,'No'=2,'History of smoking'=1)
 #' )
 #' 
 #' # define asthma
-#' nhanes<-nhanes |> transform(
+#' nhanes_mini<-nhanes_mini |> transform(
 #'   asthma=base_match(mcq010,'Asthma'=1,'No'=2)
 #' )
 #' 
 #' # table smoking
-#' nhanes |> p_table(smoking)
+#' nhanes_mini |> p_table(smoking)
 #' 
 #' # table smoking and asthma
-#' nhanes |> p_table(smoking,asthma)
-p_table<-function(data,x,y=NULL,...){
-  x_string<-deparse(substitute(x))
-  y_string<-deparse(substitute(y))
-  if(y_string=='NULL'){
-    table(data[,x_string],...)
+#' nhanes_mini |> p_table(smoking,asthma)
+#' 
+#' # examine the association between smoking and asthma
+#' nhanes_mini |> p_table(smoking,asthma) |> chisq.test()
+p_table <- function(data, x, y = NULL, ...) {
+  x_string <- deparse(substitute(x))
+  y_string <- deparse(substitute(y))
+  if (y_string == 'NULL') {
+    table(data[, x_string], ...)
   } else {
-    table(data[,x_string],data[,y_string],...)
+    table(data[, x_string], data[, y_string], ...)
   }
 }

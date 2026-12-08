@@ -4,25 +4,25 @@
 \alias{col_bracket}
 \title{Subsets a data using bracket notation}
 \usage{
-col_bracket(data_object, index, ...)
+col_bracket(data, index, drop = FALSE)
 }
 \arguments{
-\item{data_object}{a data object}
+\item{data}{a data object}
 
 \item{index}{a character, logical, or numeric vector}
 
-\item{...}{additional arguments passed to \code{[}}
+\item{drop}{whether to return a data frame}
 }
 \value{
-a subset of the data
+a portion of the data
 }
 \description{
 A wrapper function for bracket notation on two-dimensional objects, with bracketing on the columns.
 }
 \examples{
 # load package
-data(nhanes)
+data(nhanes_mini)
 
 # look at the first few values of dmdborn4
-nhanes |> col_bracket('dmdborn4') |> head()
+nhanes_mini |> col_bracket('dmdborn4') |> head()
 }

@@ -25,22 +25,22 @@ A wrapper function for \code{wilcox.test()}, with the \code{data} argument liste
 }
 \examples{
 # load the data
-data(nhanes)
+data(nhanes_mini)
 
 # define smoking
-nhanes<-nhanes |> transform(
+nhanes_mini<-nhanes_mini |> transform(
   smoking=base_match(smq020,'No'=2,'History of smoking'=1)
 )
 
 # conduct a one-sample wilcoxon test
-nhanes |> p_wilcox.test(bpxosy1)
+nhanes_mini |> p_wilcox.test(bpxosy1)
 
 # conduct a two-sample wilcoxon test, using formula notation
-nhanes |> p_wilcox.test(bpxosy1~smoking)
+nhanes_mini |> p_wilcox.test(bpxosy1~smoking)
 
 # conduct a two-sample wilcoxon test, using formula notation
-nhanes |> p_wilcox.test(formula=bpxosy1~smoking)
+nhanes_mini |> p_wilcox.test(formula=bpxosy1~smoking)
 
 # conduct a paired wilcoxon test, using x and y
-nhanes |> p_wilcox.test(bpxosy1,bpxosy2,paired=TRUE)
+nhanes_mini |> p_wilcox.test(bpxosy1,bpxosy2,paired=TRUE)
 }

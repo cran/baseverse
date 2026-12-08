@@ -4,26 +4,26 @@
 \alias{dollar}
 \title{Selects a portion of a data object using dollar-sign selection}
 \usage{
-dollar(data_object, variable_name)
+dollar(data, variable_name)
 }
 \arguments{
-\item{data_object}{the data object}
+\item{data}{the data object}
 
 \item{variable_name}{the variable name or element name}
 }
 \value{
-a portion of the data object
+a portion of the data
 }
 \description{
 A wrapper function for dollar-sign notation.
 }
 \examples{
 # load data
-data(nhanes)
+data(nhanes_mini)
 
 # summarize lbxtc
-nhanes |> dollar(lbxtc) |> summary()
+nhanes_mini |> dollar(lbxtc) |> summary()
 
 # obtain confidence interval for bpxosy1
-nhanes |> p_t.test(bpxosy1) |> dollar(conf.int)
+nhanes_mini |> p_t.test(bpxosy1,data=_) |> dollar(conf.int)
 }

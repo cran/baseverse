@@ -25,22 +25,22 @@ A wrapper function for \code{t.test()}, with the \code{data} argument listed fir
 }
 \examples{
 # load the data
-data(nhanes)
+data(nhanes_mini)
 
 # define smoking
-nhanes<-nhanes |> transform(
+nhanes_mini<-nhanes_mini |> transform(
   smoking=base_match(smq020,'No'=2,'History of smoking'=1)
 )
 
 # conduct a one-sample t-test
-nhanes |> p_t.test(bpxosy1)
+nhanes_mini |> p_t.test(bpxosy1)
 
 # conduct a two-sample t-test, using formula notation
-nhanes |> p_t.test(bpxosy1~smoking)
+nhanes_mini |> p_t.test(bpxosy1~smoking)
 
 # conduct a two-sample t-test, using formula notation
-nhanes |> p_t.test(formula=bpxosy1~smoking)
+nhanes_mini |> p_t.test(formula=bpxosy1~smoking)
 
 # conduct a paired t-test, using x and y
-nhanes |> p_t.test(bpxosy1,bpxosy2,paired=TRUE)
+nhanes_mini |> p_t.test(bpxosy1,bpxosy2,paired=TRUE)
 }

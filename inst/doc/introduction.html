@@ -344,35 +344,57 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <div id="overview" class="section level2">
 <h2>Overview</h2>
-<p><code>baseverse</code> is intended to be a relatively minimal suite
-of packages, supporting the use of base R with native piping.</p>
-<p>Several functions are wrapper functions for existing base-R
-functions, adding support for native piping:</p>
+<p><code>baseverse</code> is a small package, supporting the use of base
+R with native piping. The target audience is R users who appreciate some
+of what makes tidyverse useful, but are tired of tidyverse’s bloat (or
+the strictness of the tidyverse way of doing things).
+<code>base_match()</code> and <code>base_when()</code> are, in my view,
+improvements to <code>case_match()</code> and <code>case_when()</code>
+(see below).</p>
+<p>Functions beginning with <code>p_</code> are wrapper functions for
+existing base-R functions, supporting piping where passing the argument
+as <code>_</code> can be tricky:</p>
 <ul>
-<li><code>p_cor()</code>: a wrapper for <code>cor()</code></li>
-<li><code>p_glm()</code>: a wrapper for <code>glm()</code></li>
-<li><code>p_lm()</code>: a wrapper for <code>lm()</code></li>
-<li><code>p_t.test()</code>: a wrapper for <code>t.test()</code></li>
 <li><code>p_table()</code>: a wrapper for <code>table()</code></li>
+<li><code>p_t.test()</code>: a wrapper for <code>t.test()</code></li>
 <li><code>p_wilcox.test()</code>: a wrapper for
 <code>wilcox.test()</code></li>
 </ul>
-<p>Other functions are wrapper functions for existing base-R
+<p>Some functions are wrapper functions for existing base-R
 features:</p>
 <ul>
-<li><code>bang()</code>: is a wrapper for <code>!</code>, and is similar
-to <code>not()</code> from <code>magrittr</code></li>
-<li><code>bracket()</code>: is a wrapper for <code>[]</code></li>
-<li><code>dollar()</code>: is a wrapper for <code>$</code>, and is
-similar to <code>pull()</code> from <code>dplyr</code></li>
+<li><code>bang()</code>: a wrapper for <code>!</code>, similar to
+<code>not()</code> from <code>magrittr</code></li>
+<li><code>exclamation()</code>: an alias of <code>bang()</code></li>
+<li><code>bracket()</code>: a wrapper for <code>[]</code></li>
+<li><code>row_bracket()</code>: a wrapper for <code>[index,]</code></li>
+<li><code>col_bracket()</code>: a wrapper for <code>[,index]</code></li>
+<li><code>dollar()</code>: a wrapper for <code>$</code>, similar to
+<code>pull()</code> from <code>dplyr</code></li>
 </ul>
-<p>Other functions mimic tidyverse functions:</p>
+<p>Some functions simplify or improve existing base-R functions:</p>
+<ul>
+<li><code>keep()</code>: shorthand for
+<code>subset(select=...)</code></li>
+<li><code>yes_no()</code>: mimics <code>ifelse()</code> but preserves
+object class</li>
+</ul>
+<p>Some functions are helper functions:</p>
+<ul>
+<li><code>percent()</code>: finds percents</li>
+</ul>
+<p>Finally, some functions mimic tidyverse functions:</p>
 <ul>
 <li><code>base_match()</code>: mimics <code>case_match()</code>, but
 returns a factor and respects the user’s desired order of groups</li>
 <li><code>base_when()</code>: mimics <code>case_when()</code>, but
 returns a factor and respects the user’s desired order of groups</li>
+<li><code>by_summarize()</code> and <code>by_summarise()</code>: mimic
+<code>group_by() |&gt; summarize()</code></li>
 <li><code>et()</code>: mimics <code>count()</code></li>
+<li><code>set_names()</code>: mimics <code>rename()</code></li>
+<li><code>set_names_with()</code>: mimics
+<code>rename_with()</code></li>
 </ul>
 </div>
 <div id="loading-the-package" class="section level2">
@@ -382,28 +404,56 @@ returns a factor and respects the user’s desired order of groups</li>
 </div>
 <div id="load-the-data" class="section level2">
 <h2>Load the data</h2>
-<p>This vignette will draw from the built-in <code>nhanes</code>
+<p>This vignette will draw from the built-in <code>nhanes_mini</code>
 data:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(nhanes)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(nhanes_mini)</span></code></pre></div>
+</div>
+<div id="the-problem-with-base_match-and-base_when" class="section level2">
+<h2>The problem with <code>base_match()</code> and
+<code>base_when()</code></h2>
+<p>As <a href="https://github.com/tidyverse/funs/issues/72">mentioned
+elsewhere</a>, <code>case_match()</code> and <code>case_when()</code> do
+not return a factor. A <a href="https://stackoverflow.com/questions/49572416/r-convert-to-factor-with-order-of-levels-same-with-case-when">typical
+tidyverse solution</a> for getting a factor out of
+<code>case_match()</code> with the levels in a desired order is
+something like this:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>nhanes_mini <span class="ot">&lt;-</span> nhanes_mini <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">country =</span> <span class="fu">factor</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>    <span class="fu">case_match</span>(dmdborn4, <span class="dv">1</span> <span class="sc">~</span> <span class="st">&#39;USA&#39;</span>, <span class="dv">2</span> <span class="sc">~</span> <span class="st">&#39;Other&#39;</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&#39;USA&#39;</span>, <span class="st">&#39;Other&#39;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  ))</span></code></pre></div>
+<p>In this sort of solution, we have to type the level labels twice. The
+first occurrence defines the label-level mapping, while the second
+occurrence defines the order of the levels. I think this is inefficient
+and unnecessarily introduces the possibility of human error.</p>
+<p>Compare the above with the following base-R solution:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>dmdborn4_codebook <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&#39;USA&#39;</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="st">&#39;Other&#39;</span> <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>nhanes_mini<span class="sc">$</span>country <span class="ot">&lt;-</span> <span class="fu">factor</span>(nhanes_mini<span class="sc">$</span>dmdborn4,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                              <span class="at">levels =</span> dmdborn4_codebook,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>                              <span class="at">labels =</span> <span class="fu">names</span>(dmdborn4_codebook))</span></code></pre></div>
+<p>Here, we only have to type the level labels once: that one occurrence
+defines both the label-level mapping and the order of the levels.</p>
+<p>My starting principle in writing <code>base_match()</code> and
+<code>base_when()</code> is that one should only have to type the level
+labels once.</p>
 </div>
 <div id="country-of-birth" class="section level2">
 <h2>Country of birth</h2>
 <p>Table the <code>dmdborn4</code> variable:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>nhanes <span class="sc">|&gt;</span> <span class="fu">p_table</span>(dmdborn4)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>nhanes_mini <span class="sc">|&gt;</span> <span class="fu">p_table</span>(dmdborn4)</span></code></pre></div>
 <pre><code>## 
 ##     1     2 
 ## 10039  1875</code></pre>
 <p>Create a new, labelled version of <code>dmdborn4</code>:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>nhanes<span class="ot">&lt;-</span>nhanes <span class="sc">|&gt;</span> <span class="fu">transform</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">country=</span><span class="fu">base_match</span>(dmdborn4,<span class="st">&#39;USA&#39;</span><span class="ot">=</span><span class="dv">1</span>,<span class="st">&#39;Other&#39;</span><span class="ot">=</span><span class="dv">2</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>nhanes_mini <span class="ot">&lt;-</span> nhanes_mini <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">transform</span>(<span class="at">country =</span> <span class="fu">base_match</span>(dmdborn4, <span class="st">&#39;USA&#39;</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="st">&#39;Other&#39;</span> <span class="ot">=</span> <span class="dv">2</span>))</span></code></pre></div>
 <p>Table the new variable using <code>p_table()</code>:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>nhanes <span class="sc">|&gt;</span> <span class="fu">p_table</span>(country)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>nhanes_mini <span class="sc">|&gt;</span> <span class="fu">p_table</span>(country)</span></code></pre></div>
 <pre><code>## 
 ##   USA Other 
 ## 10039  1875</code></pre>
 <p>Or, table the new variable using <code>et()</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>nhanes <span class="sc">|&gt;</span> <span class="fu">et</span>(country)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>nhanes_mini <span class="sc">|&gt;</span> <span class="fu">et</span>(country)</span></code></pre></div>
 <pre><code>##   country     n
 ## 1     USA 10039
 ## 2   Other  1875
@@ -415,50 +465,47 @@ behavior</a> from <code>case_match()</code>.</p>
 <div id="total-cholesterol" class="section level2">
 <h2>Total cholesterol</h2>
 <p>Summarize the <code>lbxtc</code> variable:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>nhanes<span class="sc">$</span>lbxtc <span class="sc">|&gt;</span> <span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>nhanes_mini<span class="sc">$</span>lbxtc <span class="sc">|&gt;</span> <span class="fu">summary</span>()</span></code></pre></div>
 <pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
 ##    62.0   151.0   178.0   181.5   207.0   438.0    5043</code></pre>
 <p>Or, using <code>dollar()</code>:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>nhanes <span class="sc">|&gt;</span> <span class="fu">dollar</span>(lbxtc) <span class="sc">|&gt;</span> <span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>nhanes_mini <span class="sc">|&gt;</span> <span class="fu">dollar</span>(lbxtc) <span class="sc">|&gt;</span> <span class="fu">summary</span>()</span></code></pre></div>
 <pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
 ##    62.0   151.0   178.0   181.5   207.0   438.0    5043</code></pre>
 <p>Create a categorical variable for total cholesterol:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>nhanes<span class="ot">&lt;-</span>nhanes <span class="sc">|&gt;</span></span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="fu">transform</span>(</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>    <span class="at">cholesterol=</span><span class="fu">base_when</span>(</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>      <span class="st">&#39;Desirable&#39;</span> <span class="ot">=</span> (lbxtc<span class="sc">&lt;</span><span class="dv">200</span>),</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>      <span class="st">&#39;Borderline high&#39;</span> <span class="ot">=</span> (lbxtc<span class="sc">&gt;=</span><span class="dv">200</span>)<span class="sc">&amp;</span>(lbxtc<span class="sc">&lt;</span><span class="dv">240</span>),</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>      <span class="st">&#39;High&#39;</span> <span class="ot">=</span> (lbxtc<span class="sc">&gt;=</span><span class="dv">240</span>)</span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>    )</span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>nhanes_mini <span class="ot">&lt;-</span> nhanes_mini <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="fu">transform</span>(<span class="at">cholesterol =</span> <span class="fu">base_when</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>    <span class="st">&#39;Desirable&#39;</span> <span class="ot">=</span> (lbxtc <span class="sc">&lt;</span> <span class="dv">200</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    <span class="st">&#39;Borderline high&#39;</span> <span class="ot">=</span> (lbxtc <span class="sc">&gt;=</span> <span class="dv">200</span>) <span class="sc">&amp;</span> (lbxtc <span class="sc">&lt;</span> <span class="dv">240</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>    <span class="st">&#39;High&#39;</span> <span class="ot">=</span> (lbxtc <span class="sc">&gt;=</span> <span class="dv">240</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  ))</span></code></pre></div>
 <p>Table the new variable using <code>p_table()</code>:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>nhanes <span class="sc">|&gt;</span> <span class="fu">p_table</span>(cholesterol)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>nhanes_mini <span class="sc">|&gt;</span> <span class="fu">p_table</span>(cholesterol)</span></code></pre></div>
 <pre><code>## 
 ##       Desirable Borderline high            High 
 ##            4797            1460             633</code></pre>
 <p>Or, table the new variable using <code>et()</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>nhanes <span class="sc">|&gt;</span> <span class="fu">et</span>(cholesterol)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>nhanes_mini <span class="sc">|&gt;</span> <span class="fu">et</span>(cholesterol)</span></code></pre></div>
 <pre><code>##       cholesterol    n
 ## 1       Desirable 4797
 ## 2 Borderline high 1460
 ## 3            High  633
 ## 4            &lt;NA&gt; 5043</code></pre>
 <p>Notice that the <code>Desirable</code> group is listed first. This
-is, deliberately, <a href="https://github.com/yea-hung/baseverse#motivation">hugely different
-behavior</a> from <code>case_when()</code>.</p>
+is, deliberately, hugely different behavior from
+<code>case_when()</code>.</p>
 </div>
 <div id="linear-regression" class="section level2">
 <h2>Linear regression</h2>
 <p>Fit a linear model for systolic blood pressure
 (<code>bpxosy1</code>):</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>model_1<span class="ot">&lt;-</span>nhanes <span class="sc">|&gt;</span> </span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">p_lm</span>(bpxosy1<span class="sc">~</span>ridageyr<span class="sc">+</span>country<span class="sc">+</span>lbxtc) </span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>model_1 <span class="ot">&lt;-</span> nhanes_mini <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">lm</span>(bpxosy1 <span class="sc">~</span> ridageyr <span class="sc">+</span> country <span class="sc">+</span> lbxtc, <span class="at">data =</span> _) </span></code></pre></div>
 <p>Summarize the model:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>model_1 <span class="sc">|&gt;</span></span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>model_1 <span class="sc">|&gt;</span> <span class="fu">summary</span>()</span></code></pre></div>
 <pre><code>## 
 ## Call:
-## stats::lm(formula = formula, data = data)
+## lm(formula = bpxosy1 ~ ridageyr + country + lbxtc, data = nhanes_mini)
 ## 
 ## Residuals:
 ##     Min      1Q  Median      3Q     Max 
@@ -478,8 +525,7 @@ behavior</a> from <code>case_when()</code>.</p>
 ## Multiple R-squared:  0.2417, Adjusted R-squared:  0.2414 
 ## F-statistic: 696.4 on 3 and 6553 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p>Obtain 95% confidence intervals for the coefficients:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>model_1 <span class="sc">|&gt;</span></span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="fu">confint</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>model_1 <span class="sc">|&gt;</span> <span class="fu">confint</span>()</span></code></pre></div>
 <pre><code>##                    2.5 %      97.5 %
 ## (Intercept)  95.66130724 99.22050174
 ## ridageyr      0.38328041  0.41934603

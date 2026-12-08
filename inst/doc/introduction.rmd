@@ -9,28 +9,40 @@ vignette: >
 
 ## Overview
 
-`baseverse` is intended to be a relatively minimal suite of packages, supporting the use of base R with native piping. 
+`baseverse` is a small package, supporting the use of base R with native piping. The target audience is R users who appreciate some of what makes tidyverse useful, but are tired of tidyverse's bloat (or the strictness of the tidyverse way of doing things). `base_match()` and `base_when()` are, in my view, improvements to `case_match()` and `case_when()` (see below).
 
-Several functions are wrapper functions for existing base-R functions, adding support for native piping:
+Functions beginning with `p_` are wrapper functions for existing base-R functions, supporting piping where passing the argument as `_` can be tricky:
 
-- `p_cor()`: a wrapper for `cor()`
-- `p_glm()`: a wrapper for `glm()`
-- `p_lm()`: a wrapper for `lm()`
-- `p_t.test()`: a wrapper for `t.test()`
 - `p_table()`: a wrapper for `table()`
+- `p_t.test()`: a wrapper for `t.test()`
 - `p_wilcox.test()`: a wrapper for `wilcox.test()`
 
-Other functions are wrapper functions for existing base-R features:
+Some functions are wrapper functions for existing base-R features:
 
-- `bang()`: is a wrapper for `!`, and is similar to `not()` from `magrittr`
-- `bracket()`: is a wrapper for `[]`
-- `dollar()`: is a wrapper for `$`, and is similar to `pull()` from `dplyr`
+- `bang()`: a wrapper for `!`, similar to `not()` from `magrittr`
+- `exclamation()`: an alias of `bang()`
+- `bracket()`: a wrapper for `[]`
+- `row_bracket()`: a wrapper for `[index,]`
+- `col_bracket()`: a wrapper for `[,index]`
+- `dollar()`: a wrapper for `$`, similar to `pull()` from `dplyr`
 
-Other functions mimic tidyverse functions:
+Some functions simplify or improve existing base-R functions:
+
+- `keep()`: shorthand for `subset(select=...)`
+- `yes_no()`: mimics `ifelse()` but preserves object class
+
+Some functions are helper functions:
+
+- `percent()`: finds percents
+
+Finally, some functions mimic tidyverse functions:
 
 - `base_match()`: mimics `case_match()`, but returns a factor and respects the user's desired order of groups
 - `base_when()`: mimics `case_when()`, but returns a factor and respects the user's desired order of groups
+- `by_summarize()` and `by_summarise()`: mimic `group_by() |> summarize()`
 - `et()`: mimics `count()`
+- `set_names()`: mimics `rename()`
+- `set_names_with()`: mimics `rename_with()`
 
 ## Loading the package
 
@@ -42,38 +54,64 @@ library(baseverse)
 
 ## Load the data
 
-This vignette will draw from the built-in `nhanes` data:
+This vignette will draw from the built-in `nhanes_mini` data:
 
 ```{r}
-data(nhanes)
+data(nhanes_mini)
 ```
+
+## The problem with `base_match()` and `base_when()`
+
+As [mentioned elsewhere](https://github.com/tidyverse/funs/issues/72), `case_match()` and `case_when()` do not return a factor. A [typical tidyverse solution](https://stackoverflow.com/questions/49572416/r-convert-to-factor-with-order-of-levels-same-with-case-when) for getting a factor out of `case_match()` with the levels in a desired order is something like this:
+ 
+```{r, eval = FALSE}
+nhanes_mini <- nhanes_mini |>
+  mutate(country = factor(
+    case_match(dmdborn4, 1 ~ 'USA', 2 ~ 'Other'),
+    levels = c('USA', 'Other')
+  ))
+```
+
+In this sort of solution, we have to type the level labels twice. The first occurrence defines the label-level mapping, while the second occurrence defines the order of the levels. I think this is inefficient and unnecessarily introduces the possibility of human error.
+
+Compare the above with the following base-R solution:
+
+```{r}
+dmdborn4_codebook <- c('USA' = 1, 'Other' = 2)
+nhanes_mini$country <- factor(nhanes_mini$dmdborn4,
+                              levels = dmdborn4_codebook,
+                              labels = names(dmdborn4_codebook))
+```
+
+Here, we only have to type the level labels once: that one occurrence defines both the label-level mapping and the order of the levels.
+
+My starting principle in writing `base_match()` and `base_when()` is that one should only have to type the level labels once.
 
 ## Country of birth
 
 Table the `dmdborn4` variable:
 
 ```{r}
-nhanes |> p_table(dmdborn4)
+nhanes_mini |> p_table(dmdborn4)
 ```
 
 Create a new, labelled version of `dmdborn4`:
 
 ```{r}
-nhanes<-nhanes |> transform(
-  country=base_match(dmdborn4,'USA'=1,'Other'=2)
-)
+nhanes_mini <- nhanes_mini |>
+  transform(country = base_match(dmdborn4, 'USA' = 1, 'Other' = 2))
 ```
 
 Table the new variable using `p_table()`:
 
 ```{r}
-nhanes |> p_table(country)
+nhanes_mini |> p_table(country)
 ```
 
 Or, table the new variable using `et()`:
 
 ```{r}
-nhanes |> et(country)
+nhanes_mini |> et(country)
 ```
 
 Notice that the `USA` group is listed first. This is, deliberately, [hugely different behavior](https://github.com/yea-hung/baseverse#motivation) from `case_match()`. 
@@ -83,62 +121,58 @@ Notice that the `USA` group is listed first. This is, deliberately, [hugely diff
 Summarize the `lbxtc` variable:
 
 ```{r}
-nhanes$lbxtc |> summary()
+nhanes_mini$lbxtc |> summary()
 ```
 
 Or, using `dollar()`:
 
 
 ```{r}
-nhanes |> dollar(lbxtc) |> summary()
+nhanes_mini |> dollar(lbxtc) |> summary()
 ```
 
 Create a categorical variable for total cholesterol:
 
 ```{r}
-nhanes<-nhanes |>
-  transform(
-    cholesterol=base_when(
-      'Desirable' = (lbxtc<200),
-      'Borderline high' = (lbxtc>=200)&(lbxtc<240),
-      'High' = (lbxtc>=240)
-    )
-  )
+nhanes_mini <- nhanes_mini |>
+  transform(cholesterol = base_when(
+    'Desirable' = (lbxtc < 200),
+    'Borderline high' = (lbxtc >= 200) & (lbxtc < 240),
+    'High' = (lbxtc >= 240)
+  ))
 ```
 
 Table the new variable using `p_table()`:
 
 ```{r}
-nhanes |> p_table(cholesterol)
+nhanes_mini |> p_table(cholesterol)
 ```
 
 Or, table the new variable using `et()`:
 
 ```{r}
-nhanes |> et(cholesterol)
+nhanes_mini |> et(cholesterol)
 ```
 
-Notice that the `Desirable` group is listed first. This is, deliberately, [hugely different behavior](https://github.com/yea-hung/baseverse#motivation) from `case_when()`. 
+Notice that the `Desirable` group is listed first. This is, deliberately, hugely different behavior from `case_when()`. 
 
 ## Linear regression
 
 Fit a linear model for systolic blood pressure (`bpxosy1`):
 
 ```{r}
-model_1<-nhanes |> 
-  p_lm(bpxosy1~ridageyr+country+lbxtc) 
+model_1 <- nhanes_mini |>
+  lm(bpxosy1 ~ ridageyr + country + lbxtc, data = _) 
 ```
 
 Summarize the model:
 
 ```{r}
-model_1 |>
-  summary()
+model_1 |> summary()
 ```
 
 Obtain 95% confidence intervals for the coefficients:
 
 ```{r}
-model_1 |>
-  confint()
+model_1 |> confint()
 ```
